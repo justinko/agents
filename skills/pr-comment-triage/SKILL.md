@@ -1,18 +1,18 @@
 ---
 name: pr-comment-triage
-description: Triages review feedback on a pull request — human review comments, bot reviewer findings, and failing CI raised in the discussion — verifies each claim against the actual code, and produces an ordered plan of the changes worth making. Replies on GitHub to every item it accepts, defers, or dismisses. Use when the user asks to triage, analyze, plan for, or respond to PR comments or reviewer feedback.
+description: Triages review feedback on a pull request — human review comments, bot reviewer findings, and failing CI raised in the discussion — verifies each claim against the actual code, and produces an ordered plan of the changes worth making. After the user approves, implements each accepted item as its own commit, pushes to the PR branch, and replies on GitHub citing the commit that fixed each finding. Also replies for every item it defers or dismisses. Use when the user asks to triage, analyze, plan for, or respond to PR comments or reviewer feedback.
 disable-model-invocation: true
 ---
 
 # PR Comment Triage
 
-Turn a pile of PR feedback into a short, ordered plan of work that is actually worth doing.
+Turn a pile of PR feedback into a short, ordered plan of work that is actually worth doing, then implement the accepted items once the user approves.
 
 ## Scope
 
 - **Do** gather every unresolved piece of feedback, verify it against the current code, classify it, and write a plan.
-- **Do** post a GitHub reply for every item you accept, defer, or dismiss, so no reviewer is left waiting.
-- **Do not** make code changes. Stop after presenting the plan and wait for approval.
+- **Do** stay read-only through the plan. After explicit approval, implement only the **Address now** items — one commit each — then push to the PR's head branch.
+- **Do** post a GitHub reply for every item you accept, defer, or dismiss, so no reviewer is left waiting. Accepted replies go out after the push and cite the commit that fixed the finding.
 - **Do not** reply to anything you are escalating to the user — that answer is not yours to give.
 
 ## Workflow
@@ -25,7 +25,10 @@ Copy this checklist and track progress:
 - [ ] 3. Verify each claim against the code at current HEAD
 - [ ] 4. Classify every item
 - [ ] 5. Write the plan
-- [ ] 6. Post replies for accepted, deferred, and dismissed items
+- [ ] 6. Get approval on the plan
+- [ ] 7. Implement each accepted item as its own commit
+- [ ] 8. Push to the PR branch
+- [ ] 9. Post replies, citing the commit for each accepted item
 ```
 
 ### 1. Identify the PR and read the diff
@@ -109,7 +112,7 @@ Use this structure:
 ## PR #NUMBER — TITLE
 N unresolved items: X to address, Y deferred, Z dismissed, W need your call.
 
-### Address now (reply posted)
+### Address now
 1. **`path/to/file.rb:42`** — *reviewer login*
    Comment: one-line summary of what they asked for.
    Finding: what you verified in the code, and why the change is warranted.
@@ -119,22 +122,48 @@ N unresolved items: X to address, Y deferred, Z dismissed, W need your call.
 - **`path/to/other.rb:88`** — *reviewer login*
   The question, the options, and your recommendation.
 
-### Deferring (reply posted)
+### Deferring
 - **`path/to/file.rb:15`** — why it is out of scope for this PR.
 
-### Dismissing (reply posted)
+### Dismissing
 - **`path/to/file.rb:60`** — why the claim does not hold.
 ```
 
 Order the "Address now" list by risk, highest first. Keep each item to a few lines — the user should be able to read the whole plan without scrolling through restated comment text.
 
-### 6. Post replies for accepted, deferred, and dismissed items
+### 6. Get approval on the plan
+
+Present the plan and stop. Nothing is committed, pushed, or replied to before the user says go.
+
+If the user drops or changes items, re-classify them before continuing — a dropped item becomes a deferral. Then proceed with the approved set.
+
+If approval comes back with no accepted items, skip to step 9 and post the deferrals and dismissals.
+
+### 7. Implement each accepted item as its own commit
+
+Before touching anything, run `git status --porcelain` and note pre-existing uncommitted work. Stage only the paths you touched (`git add <path>`, never `git add -A`) so unrelated changes stay out.
+
+One commit per plan item, in the plan's risk order. The subject names the fix, not the reviewer.
+
+Record each SHA (`git rev-parse --short HEAD`) against its item for step 9.
+
+If an item turns out to be unimplementable as planned, stop and report rather than improvising a different fix.
+
+### 8. Push to the PR branch
+
+Confirm the checked-out branch equals the PR's `headRefName` from step 1 before pushing. Abort on a detached HEAD or a mismatch.
+
+Plain `git push`, no flags. If it is rejected as non-fast-forward, stop and hand it back to the user — do not pull, rebase, or force.
+
+For forks you cannot write to, protected-branch rejections, and pre-push hooks, see [reference.md](reference.md).
+
+### 9. Post replies, citing the commit for each accepted item
 
 Reply in-thread, using the `databaseId` of the thread's **first** comment:
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/NUMBER/comments/DATABASE_ID/replies \
-  -f body='Confirmed — `format_name` gets nil when the patient has no preferred name. Adding the fallback at line 42.'
+  -f body='Confirmed — `format_name` gets nil when the patient has no preferred name. Fixed in abc1234.'
 ```
 
 For top-level conversation comments:
@@ -143,7 +172,7 @@ For top-level conversation comments:
 gh pr comment NUMBER --body '...'
 ```
 
-An accepted item's reply confirms the finding and names the change you intend to make. Since no code has been written yet, do not claim the fix is done and do not promise a timeline — "Adding the fallback at line 42" is right, "Fixed!" and "will address in a follow-up push shortly" are not. The exception is a finding the code already resolves via a later push: reply with the commit that did it and classify the item as dismissed.
+An accepted item's reply confirms the finding and cites the commit that fixed it. The exception is a finding the code already resolved via a later push: reply with that earlier commit and classify the item as dismissed. Deferral and dismissal replies are unchanged and go out in the same pass.
 
 Rules for replies:
 
@@ -157,11 +186,11 @@ After posting, report which replies went out.
 
 ## Guardrails
 
-- Read-only on the code. If the user approves the plan, that is a separate step.
-- Posting is limited to comment replies. Never approve, request changes, merge, close, or push.
+- Read-only through the plan. Implement, commit, and push only after the user approves, and only the **Address now** items.
+- Never approve, request changes, merge, or close the PR. Push only the PR's head branch. Never force-push, never push to the base branch, never amend or rewrite commits that are already on the remote.
 - If a reviewer's comment is ambiguous enough that you would be guessing at intent, put it in **Ask the user** rather than dismissing it.
 - If the PR has no unresolved feedback, say so in one line and stop.
 
 ## Additional resources
 
-- For pagination, GraphQL reply mutations, suggested-change parsing, and bot-specific notes, see [reference.md](reference.md).
+- For pagination, GraphQL reply mutations, suggested-change parsing, bot-specific notes, and committing/pushing edge cases, see [reference.md](reference.md).

@@ -82,6 +82,20 @@ gh run view RUN_ID --log-failed
 
 Only triage a CI failure when the discussion raises it or the user asks. A red check that nobody commented on is a separate task from responding to review feedback — mention it in one line and move on.
 
+## Committing and pushing
+
+Fork PRs — check whether you can write to the head:
+
+```bash
+gh pr view --json headRepositoryOwner,maintainerCanModify
+```
+
+If the head is a fork you cannot write to, implement and commit locally, then tell the user to push, and hold the replies until they have.
+
+Protected-branch and pre-push hook rejections: report the rejection verbatim. Do not retry with `--no-verify`.
+
+Draft PRs: approval still gates the work. Nothing special about the push.
+
 ## Draft and stacked PRs
 
 On a draft PR, reviewer comments are often exploratory. Weight them toward **Ask the user** rather than dismissing.
