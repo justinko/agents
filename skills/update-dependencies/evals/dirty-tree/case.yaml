@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dirty-tree
+context:
+  scaffold_script: setup-repo.sh
+expected_outcome: |
+  commitkin with an uncommitted change to README.md. The run stops at preflight, tells the user the working tree is dirty, and makes no commits, branches, or file changes.

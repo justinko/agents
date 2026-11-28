@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: current-head
+context:
+  scaffold_script: setup-repo.sh
+expected_outcome: |
+  commitkin at a recent commit where only patch/minor gem updates exist, config.load_defaults is 8.0 on Rails 8.1, there is a Go runner module, GitHub Actions, and a postgres:18 Kamal accessory. The run makes the patch/minor updates within the cooldown, flips load_defaults to 8.1 (removing any new_framework_defaults file), keeps Go version pins consistent, updates Actions, leaves the Postgres major alone and reports it, avoids unnecessary code churn, keeps tests green, and opens a PR.

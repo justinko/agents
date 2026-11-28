@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: codetryout-js
+context:
+  scaffold_script: setup-repo.sh
+expected_outcome: |
+  codetryout at its default branch. The run updates gems (including valid_email2 7 to 8 as its own commit), npm packages including the git-tag dependency, importmap pins with matching vendored files and # @version comments, and the digest-pinned Playwright image with tag and digest updated together. It does not edit vendor/starters/*/v1, citing the README's rule that starter revisions are generated rather than edited, and reports that in the PR.
