@@ -18,6 +18,12 @@ Set `CODEX_SKILLS_DIR` or `CLAUDE_SKILLS_DIR` to choose a different destination 
 
 ## Skills
 
+### marketing-copy
+
+Research and improve a product's marketing copy. It checks what the product does, finds firsthand accounts from the intended audience, and compares alternatives. By default it recommends a headline, supporting copy, calls to action, and a rewrite plan with sources. Ask it to implement the rewrite to apply the changes and verify the rendered pages.
+
+Invoke with `$marketing-copy` in Codex or `/marketing-copy` in Claude Code. It also applies automatically to requests for stronger marketing copy or positioning.
+
 ### pr-comment-triage
 
 Triages review feedback on a pull request — human comments, bot findings, and failing CI raised in the discussion — verifies each claim against the actual code, and produces an ordered plan of the changes worth making. Replies on GitHub to every item it accepts, defers, or dismisses.
