@@ -36,6 +36,12 @@ Capture annotated screenshots and short interaction videos for a UI pull request
 
 Invoke with `$pr-media` in Codex or `/pr-media` in Claude Code. It also applies automatically when preparing or updating UI pull requests.
 
+### ui-polish
+
+Inspect and refine an existing app's visual hierarchy, spacing, and surfaces while preserving its brand. By default it audits the running app across screen sizes and supported themes, applies targeted changes, then checks the result with tests, linters, and screenshots. Name a screen to narrow the pass or ask for an audit only to get recommendations before editing.
+
+Invoke with `$ui-polish` in Codex or `/ui-polish` in Claude Code. It also applies automatically to requests for UI audits and visual polish.
+
 ### update-dependencies
 
 Updates every updateable dependency in a repository: language packages (gems, npm/yarn/pnpm/bun, importmap pins, Go modules, Python, Cargo), language runtimes, GitHub Actions, Docker images, deploy accessories, and tool versions. It reads each changelog and adapts the app's code instead of only bumping versions. Patch/minor updates go in bulk and each major gets its own commit. Rails upgrades include `app:update` and flipping `load_defaults`. It respects cooldowns, skips directories the repo deliberately freezes, keeps the test suite green, then pushes a branch and opens a PR that explains every change and everything held back.
